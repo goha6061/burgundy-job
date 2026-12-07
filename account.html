@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Учётная запись — BURGUNDY JOB</title>
+  <style>
+    :root {
+      --bg-main: #140505;
+      --bg-panel: #220808;
+      --bg-panel-hover: #2d0c0c;
+      --bg-field: #190606;
+      --burgundy: #9e1b32;
+      --burgundy-hover: #bd223e;
+      --burgundy-soft: rgba(158, 27, 50, 0.2);
+      --gold: #d4a373;
+      --text: #f6ece7;
+      --muted: #c4a89f;
+      --line: rgba(212, 163, 115, 0.18);
+      --line-strong: rgba(158, 27, 50, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #2c0a0a 0%, var(--bg-main) 62%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+    }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: rgba(34, 8, 8, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 24px;
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    button, .btn-link {
+      font-family: inherit;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s ease;
+    }
+
+    .btn-main { background: var(--burgundy); color: #fff; padding: 11px 18px; font-size: 0.94rem; }
+    .btn-main:hover { background: var(--burgundy-hover); }
+
+    .btn-ghost {
+      background: #320c0c;
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 10px 15px;
+      font-size: 0.9rem;
+    }
+    .btn-ghost:hover { background: #421111; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--burgundy);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .panel-gold { border-left-color: var(--gold); }
+
+    .panel-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.25rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .muted { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg-field);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, textarea:focus { border-color: var(--gold); }
+
+    .badge {
+      display: inline-block;
+      background: var(--burgundy-soft);
+      color: #f3c4cd;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+    }
+
+    .notice {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+      color: var(--gold);
+      display: none;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--burgundy);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .price { color: var(--gold); font-weight: 700; }
+    .sub { color: var(--muted); font-style: italic; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="logo" href="index.html">BURGUNDY JOB</a>
+      <div class="actions">
+        <a class="btn-link btn-ghost" href="index.html">← Все вакансии</a>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <!-- ЛОКАЛЬНЫЙ ПРОФИЛЬ (НЕ ОБЯЗАТЕЛЕН ДЛЯ ПРОСМОТРА И ОТКЛИКОВ) -->
+      <section class="panel panel-gold">
+        <div class="badge">Без обязательной регистрации</div>
+        <h1 class="panel-title">Профиль соискателя / работодателя</h1>
+        <p class="muted">
+          Создавать учётную запись не обязательно: смотреть вакансии и откликаться можно сразу.
+          Заполни данные здесь, чтобы они автоматически подставлялись в формы откликов и вакансий.
+        </p>
+
+        <form id="profileForm">
+          <div class="field">
+            <label>Имя и фамилия</label>
+            <input type="text" id="profName" placeholder="Например, Гаухар" />
+          </div>
+          <div class="field">
+            <label>Город по умолчанию</label>
+            <input type="text" id="profCity" placeholder="Алматы, Шымкент..." />
+          </div>
+          <div class="field">
+            <label>Телефон / WhatsApp / Telegram</label>
+            <input type="text" id="profPhone" placeholder="+7 (777) 000-00-00" />
+          </div>
+          <div class="field">
+            <label>О себе / резюме кратко</label>
+            <textarea id="profBio" rows="2" placeholder="Опыт, навыки, желаемый формат..."></textarea>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn-main">Сохранить профиль</button>
+            <button type="button" class="btn-ghost" id="clearProfile">Очистить</button>
+          </div>
+          <div class="notice" id="profileNotice"></div>
+        </form>
+      </section>
+
+      <!-- УЧЁТНАЯ ЗАПИСЬ SUPABASE AUTH (ОПЦИОНАЛЬНО) -->
+      <section class="panel">
+        <div class="badge">Опциональный вход в аккаунт</div>
+        <h2 class="panel-title">Учётная запись (Email и пароль)</h2>
+        <p class="muted" id="authStatusText">
+          Вы сейчас в гостевом режиме. Вход нужен только если хочешь привязать аккаунт к облачной сессии.
+        </p>
+
+        <div id="authLoggedInBox" style="display:none;">
+          <p class="muted" style="margin-bottom:12px;">
+            Вход выполнен как: <strong id="authUserEmail" style="color:var(--gold);"></strong>
+          </p>
+          <button type="button" class="btn-ghost" id="signOutBtn">Выйти из аккаунта</button>
+        </div>
+
+        <form id="authForm">
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="authEmail" required placeholder="name@example.com" />
+          </div>
+          <div class="field">
+            <label>Пароль</label>
+            <input type="password" id="authPassword" required placeholder="Минимум 6 символов" />
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn-main" id="signInBtn">Войти</button>
+            <button type="button" class="btn-ghost" id="signUpBtn">Создать учётную запись</button>
+          </div>
+          <div class="notice" id="authNotice"></div>
+        </form>
+      </section>
+    </div>
+
+    <!-- МОИ ОТКЛИКИ ПО КОНТАКТУ ИЗ ПРОФИЛЯ -->
+    <section class="panel" style="margin-top:6px;">
+      <h2 class="panel-title">Мои отклики</h2>
+      <p class="muted">Показываются отклики, отправленные с номера или контакта из твоего профиля.</p>
+      <div id="myApplicationsBox"><div class="muted">Укажи контакт в профиле выше, чтобы увидеть свои отклики.</div></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const esc = (v = "") =>
+      String(v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    function getProfile() {
+      try {
+        return JSON.parse(localStorage.getItem("burgundy_profile") || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveProfile(data) {
+      localStorage.setItem("burgundy_profile", JSON.stringify(data));
+    }
+
+    function showNotice(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    const prof = getProfile();
+    document.getElementById("profName").value = prof.name || "";
+    document.getElementById("profCity").value = prof.city || "";
+    document.getElementById("profPhone").value = prof.phone || "";
+    document.getElementById("profBio").value = prof.bio || "";
+
+    const url = localStorage.getItem("burgundy_sb_url") || "";
+    const key = localStorage.getItem("burgundy_sb_key") || "";
+    const supabase = url && key ? createClient(url, key) : null;
+
+    async function loadMyApplications() {
+      const box = document.getElementById("myApplicationsBox");
+      const currentProf = getProfile();
+      const phone = (currentProf.phone || "").trim().toLowerCase();
+
+      if (!supabase) {
+        box.innerHTML = `<div class="muted">Подключи базу в «Настройках БД» на главной странице, чтобы загружать отклики.</div>`;
+        return;
+      }
+      if (!phone) {
+        box.innerHTML = `<div class="muted">Заполни «Телефон / WhatsApp / Telegram» в профиле, чтобы найти свои отклики.</div>`;
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("applications")
+        .select("*, vacancies(title, salary, city)")
+        .order("id", { ascending: false });
+
+      if (error) {
+        box.innerHTML = `<div class="muted">Ошибка загрузки: ${esc(error.message)}</div>`;
+        return;
+      }
+
+      const mine = (data || []).filter((a) => (a.contact || "").toLowerCase().includes(phone));
+      if (!mine.length) {
+        box.innerHTML = `<div class="muted">Откликов по контакту «${esc(currentProf.phone)}» пока не найдено.</div>`;
+        return;
+      }
+
+      box.innerHTML = mine.map((a) => `
+        <article class="card">
+          <div class="card-top">
+            <div>
+              <div class="price">${esc(a.vacancies?.title || `Вакансия #${a.vacancy_id}`)}</div>
+              <div class="sub">Статус: ${esc(a.status || "На рассмотрении")} • Контакт: ${esc(a.contact || "—")}</div>
+            </div>
+            <a class="btn-link btn-ghost" href="vacancy.html?id=${encodeURIComponent(a.vacancy_id)}">Открыть вакансию</a>
+          </div>
+          ${a.cover_letter ? `<div style="margin-top:8px; font-size:0.92rem;">${esc(a.cover_letter)}</div>` : ""}
+        </article>
+      `).join("");
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      saveProfile({
+        name: document.getElementById("profName").value.trim(),
+        city: document.getElementById("profCity").value.trim(),
+        phone: document.getElementById("profPhone").value.trim(),
+        bio: document.getElementById("profBio").value.trim(),
+      });
+      showNotice("profileNotice", "Профиль сохранён! Данные будут автоматически подставляться при откликах.");
+      await loadMyApplications();
+    });
+
+    document.getElementById("clearProfile").addEventListener("click", async () => {
+      localStorage.removeItem("burgundy_profile");
+      document.getElementById("profileForm").reset();
+      showNotice("profileNotice", "Профиль очищен. Гостевой режим активен.");
+      await loadMyApplications();
+    });
+
+    async function refreshAuthUI() {
+      if (!supabase) return;
+      const { data } = await supabase.auth.getUser();
+      const user = data?.user;
+      if (user) {
+        document.getElementById("authLoggedInBox").style.display = "block";
+        document.getElementById("authForm").style.display = "none";
+        document.getElementById("authUserEmail").textContent = user.email || "";
+        document.getElementById("authStatusText").textContent = "Вы вошли в учётную запись.";
+      } else {
+        document.getElementById("authLoggedInBox").style.display = "none";
+        document.getElementById("authForm").style.display = "block";
+        document.getElementById("authStatusText").textContent =
+          "Вы сейчас в гостевом режиме. Вход не обязателен для просмотра и откликов.";
+      }
+    }
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase) return showNotice("authNotice", "Сначала настрой БД на главной странице.");
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return showNotice("authNotice", "Ошибка входа: " + error.message);
+      showNotice("authNotice", "Вход выполнен!");
+      await refreshAuthUI();
+    });
+
+    document.getElementById("signUpBtn").addEventListener("click", async () => {
+      if (!supabase) return showNotice("authNotice", "Сначала настрой БД на главной странице.");
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      if (!email || !password) return showNotice("authNotice", "Введите email и пароль.");
+      const { error } = await supabase.auth.signUp({ email, password });
+      if (error) return showNotice("authNotice", "Ошибка регистрации: " + error.message);
+      showNotice("authNotice", "Учётная запись создана! Проверьте почту (если включено подтверждение) или войдите.");
+      await refreshAuthUI();
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      if (!supabase) return;
+      await supabase.auth.signOut();
+      await refreshAuthUI();
+    });
+
+    refreshAuthUI();
+    loadMyApplications();
+  </script>
+</body>
+</html>
