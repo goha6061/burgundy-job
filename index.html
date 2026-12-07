@@ -506,6 +506,7 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+    // ВСТАВЬ СЮДА СВОЙ PROJECT URL И ANON / PUBLISHABLE КЛЮЧ ИЗ SUPABASE
     const DEFAULT_URL = "";
     const DEFAULT_KEY = "";
 
@@ -524,9 +525,11 @@
     }
 
     function getCreds() {
+      const envUrl = cleanInputValue(DEFAULT_URL);
+      const envKey = cleanInputValue(DEFAULT_KEY);
       return {
-        url: localStorage.getItem("burgundy_sb_url") || DEFAULT_URL,
-        key: localStorage.getItem("burgundy_sb_key") || DEFAULT_KEY,
+        url: envUrl || localStorage.getItem("burgundy_sb_url") || "",
+        key: envKey || localStorage.getItem("burgundy_sb_key") || "",
       };
     }
 
@@ -659,7 +662,7 @@
     async function loadData() {
       if (!initClient()) {
         document.getElementById("vacanciesContainer").innerHTML =
-          `<div class="empty">База ещё не подключена. Открой <strong>Меню → Настройки БД</strong> и вставь URL и ключ из Supabase.</div>`;
+          `<div class="empty">База ещё не подключена. Укажи <strong>DEFAULT_URL</strong> и <strong>DEFAULT_KEY</strong> в коде или открой <strong>Меню → Настройки БД</strong>.</div>`;
         return;
       }
 
