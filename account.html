@@ -146,13 +146,6 @@
       display: none;
     }
 
-    .otp-box {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-      display: none;
-    }
-
     .card {
       background: var(--bg-panel);
       border: 1px solid var(--line);
@@ -218,7 +211,7 @@
       </section>
 
       <section class="panel">
-        <div class="badge">Аккаунт с кодом на почте</div>
+        <div class="badge">Аккаунт</div>
         <h2 class="panel-title">Вход и регистрация</h2>
         <p class="muted" id="authStatusText">
           Вы сейчас в гостевом режиме. Введите email и пароль для входа или создания учётной записи.
@@ -244,18 +237,6 @@
             <button type="submit" class="btn-main" id="signInBtn">Войти</button>
             <button type="button" class="btn-ghost" id="signUpBtn">Создать учётную запись</button>
           </div>
-
-          <div class="otp-box" id="otpBox">
-            <div class="field">
-              <label>Код подтверждения из письма</label>
-              <input type="text" id="otpCodeInput" placeholder="Введите код из email" />
-            </div>
-            <div class="actions">
-              <button type="button" class="btn-main" id="verifyOtpBtn">Подтвердить код и войти</button>
-              <button type="button" class="btn-ghost" id="resendOtpBtn">Отправить код ещё раз</button>
-            </div>
-          </div>
-
           <div class="notice" id="authNotice"></div>
         </form>
       </section>
@@ -324,7 +305,7 @@
     const supabase = url && key ? createClient(url, key) : null;
 
     if (!supabase) {
-      showNotice("authNotice", "Не указан ключ Supabase в DEFAULT_KEY.");
+      showNotice("authNotice", "Не указан публичный ключ Supabase в DEFAULT_KEY.");
     }
 
     async function loadMyApplications() {
@@ -428,39 +409,10 @@
       if (error) return showNotice("authNotice", "Ошибка регистрации: " + error.message);
       if (data?.session) {
         showNotice("authNotice", "Учётная запись создана и выполнен вход!");
-        await refreshAuthUI();
       } else {
-        document.getElementById("otpBox").style.display = "block";
-        showNotice("authNotice", "Код отправлен на почту! Проверь входящие и спам и введи код ниже.");
+        showNotice("authNotice", "Учётная запись создана! Если не вошло сразу, отключи Confirm email в Supabase.");
       }
-    });
-
-    document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
-      if (!supabase) return showNotice("authNotice", "База ещё не подключена.");
-      const email = document.getElementById("authEmail").value.trim();
-      const token = document.getElementById("otpCodeInput").value.trim();
-      if (!email || !token) return showNotice("authNotice", "Введите email и код из письма.");
-      const { error } = await supabase.auth.verifyOtp({
-        email,
-        token,
-        type: "signup",
-      });
-      if (error) return showNotice("authNotice", "Ошибка проверки кода: " + error.message);
-      document.getElementById("otpBox").style.display = "none";
-      showNotice("authNotice", "Почта подтверждена, вход выполнен!");
       await refreshAuthUI();
-    });
-
-    document.getElementById("resendOtpBtn").addEventListener("click", async () => {
-      if (!supabase) return showNotice("authNotice", "База ещё не подключена.");
-      const email = document.getElementById("authEmail").value.trim();
-      if (!email) return showNotice("authNotice", "Введите email.");
-      const { error } = await supabase.auth.resend({
-        type: "signup",
-        email,
-      });
-      if (error) return showNotice("authNotice", "Ошибка повторной отправки: " + error.message);
-      showNotice("authNotice", "Код отправлен повторно на почту.");
     });
 
     document.getElementById("signOutBtn").addEventListener("click", async () => {
