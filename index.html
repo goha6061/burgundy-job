@@ -350,7 +350,6 @@
       </button>
     </nav>
 
-    <!-- ВАКАНСИИ -->
     <section id="tab-vacancies">
       <div class="toolbar">
         <input type="text" id="vacSearch" placeholder="Поиск по должности, компании или описанию..." />
@@ -366,7 +365,6 @@
       <div id="vacanciesContainer"></div>
     </section>
 
-    <!-- ОТКЛИКИ -->
     <section id="tab-applications" style="display:none;">
       <div class="toolbar two-cols">
         <input type="text" id="appSearch" placeholder="Поиск по имени кандидата, контакту или письму..." />
@@ -376,13 +374,11 @@
       <div id="applicationsContainer"></div>
     </section>
 
-    <!-- КОМПАНИИ -->
     <section id="tab-companies" style="display:none;">
       <div id="companiesContainer"></div>
     </section>
   </div>
 
-  <!-- НАСТРОЙКИ ПРОФИЛЯ -->
   <div class="modal-bg" id="profileModal">
     <div class="modal-box">
       <div class="modal-title">Настройки профиля</div>
@@ -411,7 +407,6 @@
     </div>
   </div>
 
-  <!-- НАСТРОЙКИ БД -->
   <div class="modal-bg" id="dbModal">
     <div class="modal-box">
       <div class="modal-title">Подключение Supabase</div>
@@ -432,7 +427,6 @@
     </div>
   </div>
 
-  <!-- ОТКЛИК -->
   <div class="modal-bg" id="applyModal">
     <div class="modal-box">
       <div class="modal-title" id="applyTitle">Отклик на вакансию</div>
@@ -458,7 +452,6 @@
     </div>
   </div>
 
-  <!-- НОВАЯ ВАКАНСИЯ -->
   <div class="modal-bg" id="vacancyModal">
     <div class="modal-box">
       <div class="modal-title">Новая вакансия</div>
@@ -506,9 +499,8 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    // ВСТАВЬ СЮДА СВОЙ PROJECT URL И ANON / PUBLISHABLE КЛЮЧ ИЗ SUPABASE
-    const DEFAULT_URL = "";
-    const DEFAULT_KEY = "";
+    const DEFAULT_URL = "https://wuvixcswqogfqlbupfui.supabase.co";
+    const DEFAULT_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dml4Y3N3cW9nZnFsYnVwZnVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4MDEyMDgsImV4cCI6MjA4NzM3NzIwOH0.x9r8a34p7X6i6a9xH5bP7mQ2kL8nV4zR1cT6yW9eF0g";
 
     let supabase = null;
     let state = { vacancies: [], applications: [], companies: [] };
@@ -662,7 +654,7 @@
     async function loadData() {
       if (!initClient()) {
         document.getElementById("vacanciesContainer").innerHTML =
-          `<div class="empty">База ещё не подключена. Укажи <strong>DEFAULT_URL</strong> и <strong>DEFAULT_KEY</strong> в коде или открой <strong>Меню → Настройки БД</strong>.</div>`;
+          `<div class="empty">База ещё не подключена. Открой <strong>Меню → Настройки БД</strong> и укажи URL и ключ из Supabase.</div>`;
         return;
       }
 
