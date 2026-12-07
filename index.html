@@ -413,11 +413,11 @@
       <form id="dbForm">
         <div class="field">
           <label>Project URL (из Supabase → Project Settings → API)</label>
-          <input type="text" id="dbUrlInput" required placeholder="https://xxxx.supabase.co" />
+          <input type="text" id="dbUrlInput" required placeholder="https://xyakponvqsuyikaqckex.supabase.co" />
         </div>
         <div class="field">
           <label>Publishable / anon key</label>
-          <input type="text" id="dbKeyInput" required placeholder="sb_publishable_..." />
+          <input type="text" id="dbKeyInput" required placeholder="eyJ..." />
         </div>
         <div class="modal-foot">
           <button type="button" class="btn-ghost" data-close="dbModal">Закрыть</button>
@@ -499,8 +499,8 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    const DEFAULT_URL = "https://wuvixcswqogfqlbupfui.supabase.co";
-    const DEFAULT_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dml4Y3N3cW9nZnFsYnVwZnVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4MDEyMDgsImV4cCI6MjA4NzM3NzIwOH0.x9r8a34p7X6i6a9xH5bP7mQ2kL8nV4zR1cT6yW9eF0g";
+    const DEFAULT_URL = "https://xyakponvqsuyikaqckex.supabase.co";
+    const DEFAULT_KEY = "ВСТАВЬ_СЮДА_ANON_КЛЮЧ_ИЗ_SUPABASE";
 
     let supabase = null;
     let state = { vacancies: [], applications: [], companies: [] };
@@ -513,7 +513,9 @@
         .replace(/"/g, "&quot;");
 
     function cleanInputValue(val = "") {
-      return String(val).trim().replace(/^\[|\]$/g, "");
+      const cleaned = String(val).trim().replace(/^\[|\]$/g, "");
+      if (!cleaned || cleaned.includes("ВСТАВЬ_СЮДА")) return "";
+      return cleaned;
     }
 
     function getCreds() {
@@ -648,13 +650,13 @@
       document.getElementById("vacancyModal").classList.add("open");
     });
 
-    const getAppName = (a) => a.applicant_name || a.candidate_name || "Кандидат";
-    const getAppNote = (a) => a.cover_letter || a.note || "";
+    const getAppName = (a) => a.candidate_name || a.applicant_name || "Кандидат";
+    const getAppNote = (a) => a.note || a.cover_letter || "";
 
     async function loadData() {
       if (!initClient()) {
         document.getElementById("vacanciesContainer").innerHTML =
-          `<div class="empty">База ещё не подключена. Открой <strong>Меню → Настройки БД</strong> и укажи URL и ключ из Supabase.</div>`;
+          `<div class="empty">База ещё не подключена. Укажи <strong>DEFAULT_KEY</strong> в коде или открой <strong>Меню → Настройки БД</strong>.</div>`;
         return;
       }
 
@@ -865,9 +867,9 @@
       e.preventDefault();
       const { error } = await supabase.from("applications").insert([{
         vacancy_id: Number(document.getElementById("applyVacancyId").value),
-        applicant_name: document.getElementById("candName").value.trim(),
+        candidate_name: document.getElementById("candName").value.trim(),
         contact: document.getElementById("candContact").value.trim(),
-        cover_letter: document.getElementById("candNote").value.trim(),
+        note: document.getElementById("candNote").value.trim(),
         status: "На рассмотрении",
       }]);
       if (error) return alert("Ошибка отправки отклика: " + error.message);
