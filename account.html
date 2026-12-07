@@ -146,6 +146,13 @@
       display: none;
     }
 
+    .otp-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: none;
+    }
+
     .card {
       background: var(--bg-panel);
       border: 1px solid var(--line);
@@ -179,11 +186,10 @@
 
     <div class="grid-2">
       <section class="panel panel-gold">
-        <div class="badge">Без обязательной регистрации</div>
+        <div class="badge">Быстрый профиль</div>
         <h1 class="panel-title">Профиль соискателя / работодателя</h1>
         <p class="muted">
-          Создавать учётную запись не обязательно: смотреть вакансии и откликаться можно сразу.
-          Заполни данные здесь, чтобы они автоматически подставлялись в формы откликов и вакансий.
+          Сохраняется в браузере и автоматически подставляет твоё имя, город и телефон при откликах и создании вакансий.
         </p>
 
         <form id="profileForm">
@@ -212,10 +218,10 @@
       </section>
 
       <section class="panel">
-        <div class="badge">Опциональный вход в аккаунт</div>
-        <h2 class="panel-title">Учётная запись (Email и пароль)</h2>
+        <div class="badge">Аккаунт с кодом на почте</div>
+        <h2 class="panel-title">Вход и регистрация</h2>
         <p class="muted" id="authStatusText">
-          Вы сейчас в гостевом режиме. Вход не обязателен для просмотра и откликов.
+          Вы сейчас в гостевом режиме. Введите email и пароль для входа или создания учётной записи.
         </p>
 
         <div id="authLoggedInBox" style="display:none;">
@@ -238,6 +244,18 @@
             <button type="submit" class="btn-main" id="signInBtn">Войти</button>
             <button type="button" class="btn-ghost" id="signUpBtn">Создать учётную запись</button>
           </div>
+
+          <div class="otp-box" id="otpBox">
+            <div class="field">
+              <label>Код подтверждения из письма</label>
+              <input type="text" id="otpCodeInput" placeholder="Введите код из email" />
+            </div>
+            <div class="actions">
+              <button type="button" class="btn-main" id="verifyOtpBtn">Подтвердить код и войти</button>
+              <button type="button" class="btn-ghost" id="resendOtpBtn">Отправить код ещё раз</button>
+            </div>
+          </div>
+
           <div class="notice" id="authNotice"></div>
         </form>
       </section>
@@ -245,7 +263,7 @@
 
     <section class="panel" style="margin-top:6px;">
       <h2 class="panel-title">Мои отклики</h2>
-      <p class="muted">Показываются отклики, отправленные с номера или контакта из твоего профиля.</p>
+      <p class="muted">Показываются отклики из базы по контакту из твоего профиля.</p>
       <div id="myApplicationsBox"><div class="muted">Укажи контакт в профиле выше, чтобы увидеть свои отклики.</div></div>
     </section>
   </div>
@@ -254,7 +272,7 @@
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const DEFAULT_URL = "https://xyakponvqsuyikaqckex.supabase.co";
-    const DEFAULT_KEY = "ВСТАВЬ_СЮДА_ANON_КЛЮЧ_ИЗ_SUPABASE";
+    const DEFAULT_KEY = "sb_publishable_S3PIego6hG-PNuXRWJYcpQ_M8MFrVQb";
 
     const esc = (v = "") =>
       String(v)
@@ -263,18 +281,18 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
 
-    function cleanInputValue(val = "") {
-      const cleaned = String(val).trim().replace(/^\[|\]$/g, "");
+    function cleanVal(val = "") {
+      const cleaned = String(val).trim().replace(/^\[|\]$/g, "").replace(/\/+$/, "");
       if (!cleaned || cleaned.includes("ВСТАВЬ_СЮДА")) return "";
       return cleaned;
     }
 
     function getCreds() {
-      const envUrl = cleanInputValue(DEFAULT_URL);
-      const envKey = cleanInputValue(DEFAULT_KEY);
+      const envUrl = cleanVal(DEFAULT_URL);
+      const envKey = cleanVal(DEFAULT_KEY);
       return {
-        url: envUrl || localStorage.getItem("burgundy_sb_url") || "",
-        key: envKey || localStorage.getItem("burgundy_sb_key") || "",
+        url: envUrl || cleanVal(localStorage.getItem("burgundy_sb_url") || ""),
+        key: envKey || cleanVal(localStorage.getItem("burgundy_sb_key") || ""),
       };
     }
 
@@ -304,6 +322,10 @@
 
     const { url, key } = getCreds();
     const supabase = url && key ? createClient(url, key) : null;
+
+    if (!supabase) {
+      showNotice("authNotice", "Не указан ключ Supabase в DEFAULT_KEY.");
+    }
 
     async function loadMyApplications() {
       const box = document.getElementById("myApplicationsBox");
@@ -370,7 +392,8 @@
 
     async function refreshAuthUI() {
       if (!supabase) return;
-      const { data } = await supabase.auth.getUser();
+      const { data, error } = await supabase.auth.getUser();
+      if (error) return;
       const user = data?.user;
       if (user) {
         document.getElementById("authLoggedInBox").style.display = "block";
@@ -381,7 +404,7 @@
         document.getElementById("authLoggedInBox").style.display = "none";
         document.getElementById("authForm").style.display = "block";
         document.getElementById("authStatusText").textContent =
-          "Вы сейчас в гостевом режиме. Вход не обязателен для просмотра и откликов.";
+          "Вы сейчас в гостевом режиме. Введите email и пароль для входа или создания учётной записи.";
       }
     }
 
@@ -401,10 +424,43 @@
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       if (!email || !password) return showNotice("authNotice", "Введите email и пароль.");
-      const { error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabase.auth.signUp({ email, password });
       if (error) return showNotice("authNotice", "Ошибка регистрации: " + error.message);
-      showNotice("authNotice", "Учётная запись создана! Проверьте почту (если включено подтверждение) или войдите.");
+      if (data?.session) {
+        showNotice("authNotice", "Учётная запись создана и выполнен вход!");
+        await refreshAuthUI();
+      } else {
+        document.getElementById("otpBox").style.display = "block";
+        showNotice("authNotice", "Код отправлен на почту! Проверь входящие и спам и введи код ниже.");
+      }
+    });
+
+    document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
+      if (!supabase) return showNotice("authNotice", "База ещё не подключена.");
+      const email = document.getElementById("authEmail").value.trim();
+      const token = document.getElementById("otpCodeInput").value.trim();
+      if (!email || !token) return showNotice("authNotice", "Введите email и код из письма.");
+      const { error } = await supabase.auth.verifyOtp({
+        email,
+        token,
+        type: "signup",
+      });
+      if (error) return showNotice("authNotice", "Ошибка проверки кода: " + error.message);
+      document.getElementById("otpBox").style.display = "none";
+      showNotice("authNotice", "Почта подтверждена, вход выполнен!");
       await refreshAuthUI();
+    });
+
+    document.getElementById("resendOtpBtn").addEventListener("click", async () => {
+      if (!supabase) return showNotice("authNotice", "База ещё не подключена.");
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) return showNotice("authNotice", "Введите email.");
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+      });
+      if (error) return showNotice("authNotice", "Ошибка повторной отправки: " + error.message);
+      showNotice("authNotice", "Код отправлен повторно на почту.");
     });
 
     document.getElementById("signOutBtn").addEventListener("click", async () => {
@@ -412,6 +468,12 @@
       await supabase.auth.signOut();
       await refreshAuthUI();
     });
+
+    if (supabase) {
+      supabase.auth.onAuthStateChange(() => {
+        refreshAuthUI();
+      });
+    }
 
     refreshAuthUI();
     loadMyApplications();
