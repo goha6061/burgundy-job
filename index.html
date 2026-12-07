@@ -51,6 +51,7 @@
       letter-spacing: 0.14em;
       color: var(--gold);
       font-weight: 700;
+      cursor: pointer;
     }
 
     .stats-row {
@@ -163,8 +164,10 @@
       border-radius: 16px;
       padding: 20px 24px;
       margin-bottom: 14px;
+      transition: 0.2s ease;
     }
-    .card:hover { background: var(--bg-panel-hover); }
+    .card.clickable { cursor: pointer; }
+    .card:hover { background: var(--bg-panel-hover); border-color: var(--line-strong); }
 
     .card-top {
       display: flex;
@@ -188,7 +191,33 @@
       font-size: 0.82rem;
     }
 
-    .desc { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .desc { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); white-space: pre-line; }
+
+    .detail-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--line-strong);
+      border-left: 4px solid var(--gold);
+      border-radius: 18px;
+      padding: 26px;
+      margin-bottom: 18px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .info-box {
+      background: var(--bg-field);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .info-box-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .info-box-val { font-size: 1rem; font-weight: 600; color: var(--gold); word-break: break-word; }
 
     .card-bottom {
       display: flex;
@@ -208,6 +237,7 @@
       border-radius: 8px;
       margin-bottom: 14px;
       font-size: 0.92rem;
+      white-space: pre-line;
     }
 
     .status-select { width: auto; min-width: 175px; padding: 7px 12px; font-size: 0.88rem; }
@@ -238,7 +268,7 @@
       border: 1px solid var(--line-strong);
       border-radius: 18px;
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       padding: 24px;
       max-height: 90vh;
       overflow-y: auto;
@@ -258,7 +288,7 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <div class="logo">BURGUNDY JOB</div>
+      <div class="logo" id="logoHome">BURGUNDY JOB</div>
       <div class="actions">
         <button class="btn-ghost" id="openDbConfig">Настройки БД</button>
         <button class="btn-main" id="openNewVacancy">+ Добавить вакансию</button>
@@ -292,21 +322,27 @@
       </button>
     </nav>
 
+    <!-- ВАКАНСИИ -->
     <section id="tab-vacancies">
-      <div class="toolbar">
-        <input type="text" id="vacSearch" placeholder="Поиск по должности, компании или описанию..." />
-        <select id="vacCity"><option value="">Все города</option></select>
-        <select id="vacFormat">
-          <option value="">Любой формат</option>
-          <option value="Офис">Офис</option>
-          <option value="Гибрид">Гибрид</option>
-          <option value="Удалёнка">Удалёнка</option>
-        </select>
-        <button class="btn-ghost" id="vacReset">Сброс</button>
+      <div id="vacancyDetailView" style="display:none;"></div>
+
+      <div id="vacancyListView">
+        <div class="toolbar">
+          <input type="text" id="vacSearch" placeholder="Поиск по должности, компании или описанию..." />
+          <select id="vacCity"><option value="">Все города</option></select>
+          <select id="vacFormat">
+            <option value="">Любой формат</option>
+            <option value="Офис">Офис</option>
+            <option value="Гибрид">Гибрид</option>
+            <option value="Удалёнка">Удалёнка</option>
+          </select>
+          <button class="btn-ghost" id="vacReset">Сброс</button>
+        </div>
+        <div id="vacanciesContainer"></div>
       </div>
-      <div id="vacanciesContainer"></div>
     </section>
 
+    <!-- ОТКЛИКИ -->
     <section id="tab-applications" style="display:none;">
       <div class="toolbar two-cols">
         <input type="text" id="appSearch" placeholder="Поиск по имени кандидата, контакту или письму..." />
@@ -316,6 +352,7 @@
       <div id="applicationsContainer"></div>
     </section>
 
+    <!-- КОМПАНИИ -->
     <section id="tab-companies" style="display:none;">
       <div id="companiesContainer"></div>
     </section>
@@ -332,7 +369,7 @@
         </div>
         <div class="field">
           <label>Publishable / anon key</label>
-          <input type="text" id="dbKeyInput" required placeholder="eyJ..." />
+          <input type="text" id="dbKeyInput" required placeholder="sb_publishable_..." />
         </div>
         <div class="modal-foot">
           <button type="button" class="btn-ghost" data-close="dbModal">Закрыть</button>
@@ -353,7 +390,7 @@
           <input type="text" id="candName" required placeholder="Айгерим Серикова" />
         </div>
         <div class="field">
-          <label>Контакт (телефон, Telegram или email) *</label>
+          <label>Контакт (телефон, WhatsApp, Telegram или email) *</label>
           <input type="text" id="candContact" required placeholder="+7 (777) 000-00-00" />
         </div>
         <div class="field">
@@ -387,7 +424,11 @@
         </div>
         <div class="field">
           <label>Город *</label>
-          <input type="text" id="vacCityInput" required placeholder="Алматы, Астана, Удалённо..." />
+          <input type="text" id="vacCityInput" required placeholder="Алматы, Шымкент, Астана..." />
+        </div>
+        <div class="field">
+          <label>Телефон / WhatsApp для связи</label>
+          <input type="text" id="vacPhoneInput" placeholder="+7 (777) 123-45-67" />
         </div>
         <div class="field">
           <label>Формат работы *</label>
@@ -398,8 +439,8 @@
           </select>
         </div>
         <div class="field">
-          <label>Описание *</label>
-          <textarea id="vacDesc" rows="3" required placeholder="Задачи и требования..."></textarea>
+          <label>Описание и требования *</label>
+          <textarea id="vacDesc" rows="3" required placeholder="Задачи, требования и контакты..."></textarea>
         </div>
         <div class="modal-foot">
           <button type="button" class="btn-ghost" data-close="vacancyModal">Отмена</button>
@@ -416,7 +457,7 @@
     const DEFAULT_KEY = "";
 
     let supabase = null;
-    let state = { vacancies: [], applications: [], companies: [] };
+    let state = { vacancies: [], applications: [], companies: [], activeVacancyId: null };
 
     const esc = (v = "") =>
       String(v)
@@ -424,6 +465,10 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+
+    function cleanInputValue(val = "") {
+      return String(val).trim().replace(/^\[|\]$/g, "");
+    }
 
     function getCreds() {
       return {
@@ -442,15 +487,25 @@
       return true;
     }
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        ["vacancies", "applications", "companies"].forEach((name) => {
-          document.getElementById(`tab-${name}`).style.display = name === tab ? "block" : "none";
-        });
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
       });
+      ["vacancies", "applications", "companies"].forEach((name) => {
+        document.getElementById(`tab-${name}`).style.display = name === tab ? "block" : "none";
+      });
+      if (tab !== "vacancies") {
+        closeVacancyDetail();
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("logoHome").addEventListener("click", () => {
+      switchTab("vacancies");
+      closeVacancyDetail();
     });
 
     document.querySelectorAll("[data-close]").forEach((btn) => {
@@ -468,8 +523,8 @@
 
     document.getElementById("dbForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      localStorage.setItem("burgundy_sb_url", document.getElementById("dbUrlInput").value.trim());
-      localStorage.setItem("burgundy_sb_key", document.getElementById("dbKeyInput").value.trim());
+      localStorage.setItem("burgundy_sb_url", cleanInputValue(document.getElementById("dbUrlInput").value));
+      localStorage.setItem("burgundy_sb_key", cleanInputValue(document.getElementById("dbKeyInput").value));
       document.getElementById("dbModal").classList.remove("open");
       await loadData();
     });
@@ -484,6 +539,14 @@
 
     const getAppName = (a) => a.applicant_name || a.candidate_name || "Кандидат";
     const getAppNote = (a) => a.cover_letter || a.note || "";
+
+    function extractContactInfo(v) {
+      if (v.phone) return v.phone;
+      if (v.contact) return v.contact;
+      const match = String(v.description || "").match(/(\+?\d[\d\s\-()]{7,}\d)/);
+      if (match) return match[1].trim();
+      return "Уточняется при отклике / в описании";
+    }
 
     async function loadData() {
       if (!initClient()) {
@@ -513,6 +576,10 @@
       renderVacancies();
       renderApplications();
       renderCompanies();
+
+      if (state.activeVacancyId) {
+        openVacancyDetail(state.activeVacancyId);
+      }
     }
 
     function updateStats() {
@@ -538,6 +605,73 @@
         state.vacancies.map((v) => `<option value="${v.id}">${esc(v.title)}</option>`).join("");
       appVacSelect.value = currentVac;
     }
+
+    window.openVacancyDetail = (id) => {
+      const vac = state.vacancies.find((v) => Number(v.id) === Number(id));
+      if (!vac) return;
+
+      state.activeVacancyId = vac.id;
+      const comp = vac.companies?.name || "Компания";
+      const vCity = vac.city || vac.companies?.city || "Не указан";
+      const contactInfo = extractContactInfo(vac);
+      const count = state.applications.filter((a) => Number(a.vacancy_id) === Number(vac.id)).length;
+
+      document.getElementById("vacancyListView").style.display = "none";
+      const detailEl = document.getElementById("vacancyDetailView");
+      detailEl.style.display = "block";
+      detailEl.innerHTML = `
+        <div class="actions" style="margin-bottom:14px;">
+          <button class="btn-ghost" onclick="window.closeVacancyDetail()">← Назад ко всем вакансиям</button>
+        </div>
+        <article class="detail-panel">
+          <div class="card-top">
+            <div>
+              <h2 class="card-title" style="font-size:1.55rem;">${esc(vac.title)}</h2>
+              <div class="sub">${esc(comp)} • ${esc(vCity)}</div>
+            </div>
+            <div class="price" style="font-size:1.3rem;">${esc(vac.salary || "По договорённости")}</div>
+          </div>
+
+          <div class="tags">
+            ${vac.work_format ? `<span class="tag">${esc(vac.work_format)}</span>` : ""}
+            <span class="tag">${esc(vCity)}</span>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-box">
+              <div class="info-box-label">Компания</div>
+              <div class="info-box-val">${esc(comp)}</div>
+            </div>
+            <div class="info-box">
+              <div class="info-box-label">Номер / Контакт</div>
+              <div class="info-box-val">${esc(contactInfo)}</div>
+            </div>
+            <div class="info-box">
+              <div class="info-box-label">Город и формат</div>
+              <div class="info-box-val">${esc(vCity)} (${esc(vac.work_format || "—")})</div>
+            </div>
+          </div>
+
+          <div class="desc" style="font-size:1rem;">${esc(vac.description || "Описание отсутствует.")}</div>
+
+          <div class="card-bottom">
+            <span class="muted-sm">Вакансия #${esc(vac.id)} • Откликов: ${count}</span>
+            <div class="actions">
+              <button class="btn-ghost" onclick="window.filterAppsByVacancy(${vac.id})">Отклики (${count})</button>
+              <button class="btn-main" onclick="window.openApply(${vac.id}, '${esc(vac.title).replace(/'/g, "\\'")}')">Откликнуться на вакансию</button>
+            </div>
+          </div>
+        </article>
+      `;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.closeVacancyDetail = () => {
+      state.activeVacancyId = null;
+      document.getElementById("vacancyDetailView").style.display = "none";
+      document.getElementById("vacancyDetailView").innerHTML = "";
+      document.getElementById("vacancyListView").style.display = "block";
+    };
 
     function renderVacancies() {
       const q = document.getElementById("vacSearch").value.trim().toLowerCase();
@@ -566,10 +700,10 @@
       container.innerHTML = list.map((v) => {
         const comp = v.companies?.name || "Компания";
         const vCity = v.city || v.companies?.city || "";
-        const count = state.applications.filter((a) => a.vacancy_id === v.id).length;
+        const count = state.applications.filter((a) => Number(a.vacancy_id) === Number(v.id)).length;
 
         return `
-          <article class="card">
+          <article class="card clickable" onclick="window.openVacancyDetail(${v.id})">
             <div class="card-top">
               <h2 class="card-title">${esc(v.title)}</h2>
               <div class="price">${esc(v.salary || "")}</div>
@@ -581,8 +715,9 @@
             </div>
             <p class="desc">${esc(v.description || "")}</p>
             <div class="card-bottom">
-              <span class="muted-sm">Откликов в базе: ${count}</span>
-              <div class="actions">
+              <span class="muted-sm">Нажмите на карточку, чтобы открыть полностью • Откликов: ${count}</span>
+              <div class="actions" onclick="event.stopPropagation()">
+                <button class="btn-ghost" onclick="window.openVacancyDetail(${v.id})">Подробнее</button>
                 <button class="btn-ghost" onclick="window.filterAppsByVacancy(${v.id})">Отклики (${count})</button>
                 <button class="btn-main" onclick="window.openApply(${v.id}, '${esc(v.title).replace(/'/g, "\\'")}')">Откликнуться</button>
               </div>
@@ -610,7 +745,7 @@
       }
 
       container.innerHTML = list.map((a) => {
-        const vac = state.vacancies.find((v) => v.id === a.vacancy_id);
+        const vac = state.vacancies.find((v) => Number(v.id) === Number(a.vacancy_id));
         const vacLabel = vac ? `${vac.title} (${vac.companies?.name || "Компания"})` : `Вакансия #${a.vacancy_id}`;
         const st = a.status || "На рассмотрении";
         const note = getAppNote(a);
@@ -648,7 +783,7 @@
       }
 
       container.innerHTML = state.companies.map((c) => {
-        const count = state.vacancies.filter((v) => v.company_id === c.id).length;
+        const count = state.vacancies.filter((v) => Number(v.company_id) === Number(c.id)).length;
         return `
           <article class="card">
             <div class="card-top">
@@ -669,15 +804,15 @@
     };
 
     window.filterAppsByVacancy = (vacancyId) => {
+      switchTab("applications");
       document.getElementById("appVacancyFilter").value = String(vacancyId);
-      document.querySelector('.tab-btn[data-tab="applications"]').click();
       renderApplications();
     };
 
     window.changeAppStatus = async (id, status) => {
       const { error } = await supabase.from("applications").update({ status }).eq("id", id);
       if (error) return alert("Ошибка обновления статуса: " + error.message);
-      const row = state.applications.find((x) => x.id === id);
+      const row = state.applications.find((x) => Number(x.id) === Number(id));
       if (row) row.status = status;
     };
 
@@ -705,6 +840,12 @@
       e.preventDefault();
       const compName = document.getElementById("compName").value.trim();
       const city = document.getElementById("vacCityInput").value.trim();
+      const phone = document.getElementById("vacPhoneInput").value.trim();
+      let desc = document.getElementById("vacDesc").value.trim();
+
+      if (phone && !desc.includes(phone)) {
+        desc = `${desc}\n\nНомер / связь: ${phone}`;
+      }
 
       const { data: comp, error: cErr } = await supabase
         .from("companies")
@@ -719,7 +860,7 @@
         salary: document.getElementById("vacSalary").value.trim(),
         city,
         work_format: document.getElementById("vacFormatInput").value,
-        description: document.getElementById("vacDesc").value.trim(),
+        description: desc,
       }]);
       if (vErr) return alert("Ошибка создания вакансии: " + vErr.message);
 
