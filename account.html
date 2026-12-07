@@ -253,8 +253,8 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    const DEFAULT_URL = "https://wuvixcswqogfqlbupfui.supabase.co";
-    const DEFAULT_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dml4Y3N3cW9nZnFsYnVwZnVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4MDEyMDgsImV4cCI6MjA4NzM3NzIwOH0.x9r8a34p7X6i6a9xH5bP7mQ2kL8nV4zR1cT6yW9eF0g";
+    const DEFAULT_URL = "https://xyakponvqsuyikaqckex.supabase.co";
+    const DEFAULT_KEY = "ВСТАВЬ_СЮДА_ANON_КЛЮЧ_ИЗ_SUPABASE";
 
     const esc = (v = "") =>
       String(v)
@@ -264,7 +264,9 @@
         .replace(/"/g, "&quot;");
 
     function cleanInputValue(val = "") {
-      return String(val).trim().replace(/^\[|\]$/g, "");
+      const cleaned = String(val).trim().replace(/^\[|\]$/g, "");
+      if (!cleaned || cleaned.includes("ВСТАВЬ_СЮДА")) return "";
+      return cleaned;
     }
 
     function getCreds() {
@@ -309,7 +311,7 @@
       const phone = (currentProf.phone || "").trim().toLowerCase();
 
       if (!supabase) {
-        box.innerHTML = `<div class="muted">База ещё не подключена.</div>`;
+        box.innerHTML = `<div class="muted">База ещё не подключена. Укажи <strong>DEFAULT_KEY</strong> в коде.</div>`;
         return;
       }
       if (!phone) {
@@ -342,7 +344,7 @@
             </div>
             <a class="btn-link btn-ghost" href="vacancy.html?id=${encodeURIComponent(a.vacancy_id)}">Открыть вакансию</a>
           </div>
-          ${a.cover_letter ? `<div style="margin-top:8px; font-size:0.92rem;">${esc(a.cover_letter)}</div>` : ""}
+          ${a.note ? `<div style="margin-top:8px; font-size:0.92rem;">${esc(a.note)}</div>` : ""}
         </article>
       `).join("");
     }
