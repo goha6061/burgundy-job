@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Вакансия — BURGUNDY JOB</title>
+  <title>BURGUNDY JOB — Карьерный портал</title>
   <style>
     :root {
       --bg-main: #140505;
@@ -27,10 +27,10 @@
       background: radial-gradient(circle at 50% 0%, #2c0a0a 0%, var(--bg-main) 62%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
-    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 24px 20px 64px; }
 
     .topbar {
       display: flex;
@@ -42,7 +42,7 @@
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 18px 24px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .logo {
@@ -51,115 +51,220 @@
       letter-spacing: 0.14em;
       color: var(--gold);
       font-weight: 700;
-      text-decoration: none;
-    }
-
-    .btn-main {
-      background: var(--burgundy);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 18px;
-      font-size: 0.94rem;
-      font-weight: 600;
       cursor: pointer;
     }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    .stat-label { font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .stat-value { font-size: 1.45rem; font-weight: 700; color: var(--gold); }
+
+    .nav-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+
+    .tab-btn {
+      background: var(--bg-panel);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--line-strong); }
+    .tab-btn.active { background: var(--burgundy); color: #fff; border-color: var(--burgundy); }
+
+    .pill {
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--gold);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .tab-btn.active .pill { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+    .toolbar {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 12px;
+    }
+
+    .toolbar.two-cols { grid-template-columns: 2fr 1fr auto; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-field);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+
+    button, .btn-link {
+      font-family: inherit;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s ease;
+    }
+
+    .btn-main { background: var(--burgundy); color: #fff; padding: 11px 18px; font-size: 0.94rem; }
     .btn-main:hover { background: var(--burgundy-hover); }
 
     .btn-ghost {
       background: #320c0c;
       color: var(--text);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      padding: 10px 15px;
+      font-size: 0.9rem;
     }
     .btn-ghost:hover { background: #421111; }
 
-    .detail-card {
+    .btn-del {
+      background: rgba(158, 27, 50, 0.18);
+      color: #ff9fb0;
+      border: 1px solid rgba(158, 27, 50, 0.45);
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+    .btn-del:hover { background: var(--burgundy); color: #fff; }
+
+    .menu-wrap { position: relative; }
+
+    .menu-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 245px;
       background: var(--bg-panel);
       border: 1px solid var(--line-strong);
-      border-left: 4px solid var(--gold);
-      border-radius: 18px;
-      padding: 26px;
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      display: none;
+      z-index: 500;
+    }
+    .menu-dropdown.open { display: block; }
+
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .menu-item:hover { background: var(--bg-panel-hover); color: var(--gold); }
+
+    .menu-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 6px 0;
     }
 
-    .top-row {
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--burgundy);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+      transition: 0.2s ease;
+    }
+    .card.clickable { cursor: pointer; }
+    .card:hover { background: var(--bg-panel-hover); border-color: var(--line-strong); }
+
+    .card-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 6px;
     }
 
-    .title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.65rem;
-      color: var(--text);
-    }
+    .card-title { font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; color: var(--text); }
+    .price { font-size: 1.12rem; font-weight: 700; color: var(--gold); white-space: nowrap; }
+    .sub { color: var(--muted); font-style: italic; font-size: 0.92rem; margin-bottom: 12px; }
 
-    .salary {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .sub {
-      color: var(--muted);
-      font-style: italic;
-      margin-bottom: 14px;
-    }
-
-    .tags {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
+    .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .tag {
       background: var(--burgundy-soft);
       color: #f3c4cd;
       border: 1px solid var(--line-strong);
       border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.84rem;
+      padding: 3px 12px;
+      font-size: 0.82rem;
     }
 
-    .grid-info {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    .desc { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); white-space: pre-line; }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
+      flex-wrap: wrap;
     }
 
-    .box {
+    .muted-sm { color: var(--muted); font-size: 0.88rem; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .letter-box {
       background: var(--bg-field);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .box-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    .box-val { font-size: 1.02rem; font-weight: 600; color: var(--gold); word-break: break-word; }
-
-    .desc {
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      padding: 18px 0;
-      margin-bottom: 20px;
+      border-left: 3px solid var(--gold);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
       white-space: pre-line;
-      font-size: 1rem;
     }
 
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .status-select { width: auto; min-width: 175px; padding: 7px 12px; font-size: 0.88rem; }
+
+    .empty {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--burgundy);
+      border-radius: 14px;
+      padding: 20px;
+      color: var(--muted);
+    }
 
     .modal-bg {
       position: fixed;
@@ -178,54 +283,161 @@
       border: 1px solid var(--line-strong);
       border-radius: 18px;
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       padding: 24px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
-    .modal-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.25rem;
-      color: var(--gold);
-      margin-bottom: 14px;
-    }
-
+    .modal-title { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; color: var(--gold); margin-bottom: 16px; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 
-    input, textarea {
-      width: 100%;
-      background: var(--bg-field);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.95rem;
-      outline: none;
+    @media (max-width: 760px) {
+      .stats-row, .toolbar, .toolbar.two-cols { grid-template-columns: 1fr; }
+      .card-top { flex-direction: column; }
     }
-
-    .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
-    .empty { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="topbar">
-      <a class="logo" href="index.html">BURGUNDY JOB</a>
-      <a class="btn-ghost" href="index.html">← Все вакансии</a>
+      <div class="logo" id="logoHome">BURGUNDY JOB</div>
+      <div class="actions">
+        <div class="menu-wrap" id="menuWrap">
+          <button class="btn-ghost" id="menuToggle" type="button">Меню ▾</button>
+          <div class="menu-dropdown" id="menuDropdown">
+            <button class="menu-item" type="button" data-nav="vacancies"><span>Вакансии</span><span>→</span></button>
+            <button class="menu-item" type="button" data-nav="applications"><span>Отклики</span><span>→</span></button>
+            <button class="menu-item" type="button" data-nav="companies"><span>Компании</span><span>→</span></button>
+            <div class="menu-divider"></div>
+            <button class="menu-item" type="button" id="openProfileBtn"><span>Настройки профиля</span><span>⚙</span></button>
+            <button class="menu-item" type="button" id="openDbConfig"><span>Настройки БД</span><span>🗄</span></button>
+          </div>
+        </div>
+        <button class="btn-main" id="openNewVacancy" type="button">+ Добавить вакансию</button>
+      </div>
     </header>
 
-    <main id="vacancyContent">
-      <div class="empty">Загрузка вакансии...</div>
-    </main>
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Вакансий в базе</div>
+        <div class="stat-value" id="statVacancies">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Откликов кандидатов</div>
+        <div class="stat-value" id="statApplications">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Компаний</div>
+        <div class="stat-value" id="statCompanies">0</div>
+      </div>
+    </section>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="vacancies">
+        Вакансии <span class="pill" id="pillVacancies">0</span>
+      </button>
+      <button class="tab-btn" data-tab="applications">
+        Отклики <span class="pill" id="pillApplications">0</span>
+      </button>
+      <button class="tab-btn" data-tab="companies">
+        Компании <span class="pill" id="pillCompanies">0</span>
+      </button>
+    </nav>
+
+    <!-- ВАКАНСИИ -->
+    <section id="tab-vacancies">
+      <div class="toolbar">
+        <input type="text" id="vacSearch" placeholder="Поиск по должности, компании или описанию..." />
+        <select id="vacCity"><option value="">Все города</option></select>
+        <select id="vacFormat">
+          <option value="">Любой формат</option>
+          <option value="Офис">Офис</option>
+          <option value="Гибрид">Гибрид</option>
+          <option value="Удалёнка">Удалёнка</option>
+        </select>
+        <button class="btn-ghost" id="vacReset" type="button">Сброс</button>
+      </div>
+      <div id="vacanciesContainer"></div>
+    </section>
+
+    <!-- ОТКЛИКИ -->
+    <section id="tab-applications" style="display:none;">
+      <div class="toolbar two-cols">
+        <input type="text" id="appSearch" placeholder="Поиск по имени кандидата, контакту или письму..." />
+        <select id="appVacancyFilter"><option value="">Все вакансии</option></select>
+        <button class="btn-ghost" id="appReset" type="button">Сброс</button>
+      </div>
+      <div id="applicationsContainer"></div>
+    </section>
+
+    <!-- КОМПАНИИ -->
+    <section id="tab-companies" style="display:none;">
+      <div id="companiesContainer"></div>
+    </section>
   </div>
 
+  <!-- НАСТРОЙКИ ПРОФИЛЯ -->
+  <div class="modal-bg" id="profileModal">
+    <div class="modal-box">
+      <div class="modal-title">Настройки профиля</div>
+      <form id="profileForm">
+        <div class="field">
+          <label>Имя и фамилия</label>
+          <input type="text" id="profName" placeholder="Например, Гаухар" />
+        </div>
+        <div class="field">
+          <label>Город по умолчанию</label>
+          <input type="text" id="profCity" placeholder="Например, Алматы или Шымкент" />
+        </div>
+        <div class="field">
+          <label>Контактный номер / WhatsApp</label>
+          <input type="text" id="profPhone" placeholder="+7 (777) 000-00-00" />
+        </div>
+        <div class="field">
+          <label>О себе / заметка</label>
+          <textarea id="profBio" rows="2" placeholder="Специализация, опыт или предпочтения..."></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" data-close="profileModal">Закрыть</button>
+          <button type="submit" class="btn-main">Сохранить профиль</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- НАСТРОЙКИ БД -->
+  <div class="modal-bg" id="dbModal">
+    <div class="modal-box">
+      <div class="modal-title">Подключение Supabase</div>
+      <form id="dbForm">
+        <div class="field">
+          <label>Project URL (из Supabase → Project Settings → API)</label>
+          <input type="text" id="dbUrlInput" required placeholder="https://xxxx.supabase.co" />
+        </div>
+        <div class="field">
+          <label>Publishable / anon key</label>
+          <input type="text" id="dbKeyInput" required placeholder="sb_publishable_..." />
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" data-close="dbModal">Закрыть</button>
+          <button type="submit" class="btn-main">Сохранить и подключить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ОТКЛИК -->
   <div class="modal-bg" id="applyModal">
     <div class="modal-box">
-      <div class="modal-title" id="applyModalTitle">Отклик на вакансию</div>
+      <div class="modal-title" id="applyTitle">Отклик на вакансию</div>
       <form id="applyForm">
+        <input type="hidden" id="applyVacancyId" />
         <div class="field">
           <label>Имя кандидата *</label>
-          <input type="text" id="candName" required placeholder="Айгерим Серикова" />
+          <input type="text" id="candName" required placeholder="Имя кандидата" />
         </div>
         <div class="field">
           <label>Контакт (телефон, WhatsApp, Telegram или email) *</label>
@@ -236,8 +448,53 @@
           <textarea id="candNote" rows="3" placeholder="Кратко об опыте и мотивации..."></textarea>
         </div>
         <div class="modal-foot">
-          <button type="button" class="btn-ghost" id="closeApply">Отмена</button>
+          <button type="button" class="btn-ghost" data-close="applyModal">Отмена</button>
           <button type="submit" class="btn-main">Отправить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- НОВАЯ ВАКАНСИЯ -->
+  <div class="modal-bg" id="vacancyModal">
+    <div class="modal-box">
+      <div class="modal-title">Новая вакансия</div>
+      <form id="vacancyForm">
+        <div class="field">
+          <label>Компания *</label>
+          <input type="text" id="compName" required placeholder="Название компании" />
+        </div>
+        <div class="field">
+          <label>Должность *</label>
+          <input type="text" id="vacTitle" required placeholder="Например, Аналитик данных" />
+        </div>
+        <div class="field">
+          <label>Зарплата *</label>
+          <input type="text" id="vacSalary" required placeholder="Например, 400 000 ₸" />
+        </div>
+        <div class="field">
+          <label>Город *</label>
+          <input type="text" id="vacCityInput" required placeholder="Алматы, Шымкент, Астана..." />
+        </div>
+        <div class="field">
+          <label>Контактный номер / WhatsApp *</label>
+          <input type="text" id="vacPhoneInput" required placeholder="+7 (777) 123-45-67" />
+        </div>
+        <div class="field">
+          <label>Формат работы *</label>
+          <select id="vacFormatInput">
+            <option value="Офис">Офис</option>
+            <option value="Гибрид">Гибрид</option>
+            <option value="Удалёнка">Удалёнка</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Описание и требования *</label>
+          <textarea id="vacDesc" rows="3" required placeholder="Задачи, требования и детали..."></textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" data-close="vacancyModal">Отмена</button>
+          <button type="submit" class="btn-main">Создать</button>
         </div>
       </form>
     </div>
@@ -246,6 +503,12 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+    const DEFAULT_URL = "";
+    const DEFAULT_KEY = "";
+
+    let supabase = null;
+    let state = { vacancies: [], applications: [], companies: [] };
+
     const esc = (v = "") =>
       String(v)
         .replace(/&/g, "&amp;")
@@ -253,98 +516,412 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
 
-    const params = new URLSearchParams(window.location.search);
-    const vacId = Number(params.get("id"));
-    const url = localStorage.getItem("burgundy_sb_url") || "";
-    const key = localStorage.getItem("burgundy_sb_key") || "";
-    const container = document.getElementById("vacancyContent");
-
-    function extractPhone(vac) {
-      if (vac.phone) return vac.phone;
-      if (vac.contact) return vac.contact;
-      const match = String(vac.description || "").match(/(\+?\d[\d\s\-()]{7,}\d)/);
-      return match ? match[1].trim() : "Не указан (смотрите описание)";
+    function cleanInputValue(val = "") {
+      return String(val).trim().replace(/^\[|\]$/g, "");
     }
 
-    if (!url || !key) {
-      container.innerHTML = `<div class="empty">Не найдены настройки базы данных. Вернись на <a href="index.html" style="color:var(--gold)">главную страницу</a> и укажи их в «Настройках БД».</div>`;
-    } else if (!vacId) {
-      container.innerHTML = `<div class="empty">Не указан ID вакансии. Вернись на <a href="index.html" style="color:var(--gold)">главную страницу</a>.</div>`;
-    } else {
-      const supabase = createClient(url, key);
-      const { data: vac, error } = await supabase
-        .from("vacancies")
-        .select("*, companies(id, name, city)")
-        .eq("id", vacId)
-        .single();
+    function getCreds() {
+      return {
+        url: localStorage.getItem("burgundy_sb_url") || DEFAULT_URL,
+        key: localStorage.getItem("burgundy_sb_key") || DEFAULT_KEY,
+      };
+    }
 
-      if (error || !vac) {
-        container.innerHTML = `<div class="empty">Вакансия не найдена или произошла ошибка: ${esc(error?.message || "")}</div>`;
-      } else {
-        document.title = `${vac.title} — BURGUNDY JOB`;
-        const compName = vac.companies?.name || "Компания";
-        const city = vac.city || vac.companies?.city || "Не указан";
-        const phone = extractPhone(vac);
+    function getProfile() {
+      try {
+        return JSON.parse(localStorage.getItem("burgundy_profile") || "{}");
+      } catch {
+        return {};
+      }
+    }
 
-        container.innerHTML = `
-          <article class="detail-card">
-            <div class="top-row">
-              <div>
-                <h1 class="title">${esc(vac.title)}</h1>
-                <div class="sub">${esc(compName)} • ${esc(city)}</div>
-              </div>
-              <div class="salary">${esc(vac.salary || "По договорённости")}</div>
+    function saveProfile(data) {
+      localStorage.setItem("burgundy_profile", JSON.stringify(data));
+    }
+
+    function initClient() {
+      const { url, key } = getCreds();
+      if (!url || !key) {
+        supabase = null;
+        return false;
+      }
+      supabase = createClient(url, key);
+      return true;
+    }
+
+    const menuDropdown = document.getElementById("menuDropdown");
+    document.getElementById("menuToggle").addEventListener("click", (e) => {
+      e.stopPropagation();
+      menuDropdown.classList.toggle("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!document.getElementById("menuWrap").contains(e.target)) {
+        menuDropdown.classList.remove("open");
+      }
+    });
+
+    document.querySelectorAll("[data-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        menuDropdown.classList.remove("open");
+        switchTab(btn.dataset.nav);
+      });
+    });
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      ["vacancies", "applications", "companies"].forEach((name) => {
+        document.getElementById(`tab-${name}`).style.display = name === tab ? "block" : "none";
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("logoHome").addEventListener("click", () => switchTab("vacancies"));
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.remove("open");
+      });
+    });
+
+    document.getElementById("openProfileBtn").addEventListener("click", () => {
+      menuDropdown.classList.remove("open");
+      const prof = getProfile();
+      document.getElementById("profName").value = prof.name || "";
+      document.getElementById("profCity").value = prof.city || "";
+      document.getElementById("profPhone").value = prof.phone || "";
+      document.getElementById("profBio").value = prof.bio || "";
+      document.getElementById("profileModal").classList.add("open");
+    });
+
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveProfile({
+        name: document.getElementById("profName").value.trim(),
+        city: document.getElementById("profCity").value.trim(),
+        phone: document.getElementById("profPhone").value.trim(),
+        bio: document.getElementById("profBio").value.trim(),
+      });
+      document.getElementById("profileModal").classList.remove("open");
+    });
+
+    document.getElementById("openDbConfig").addEventListener("click", () => {
+      menuDropdown.classList.remove("open");
+      const { url, key } = getCreds();
+      document.getElementById("dbUrlInput").value = url;
+      document.getElementById("dbKeyInput").value = key;
+      document.getElementById("dbModal").classList.add("open");
+    });
+
+    document.getElementById("dbForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      localStorage.setItem("burgundy_sb_url", cleanInputValue(document.getElementById("dbUrlInput").value));
+      localStorage.setItem("burgundy_sb_key", cleanInputValue(document.getElementById("dbKeyInput").value));
+      document.getElementById("dbModal").classList.remove("open");
+      await loadData();
+    });
+
+    document.getElementById("openNewVacancy").addEventListener("click", () => {
+      if (!supabase) {
+        document.getElementById("openDbConfig").click();
+        return;
+      }
+      const prof = getProfile();
+      if (prof.city && !document.getElementById("vacCityInput").value) {
+        document.getElementById("vacCityInput").value = prof.city;
+      }
+      if (prof.phone && !document.getElementById("vacPhoneInput").value) {
+        document.getElementById("vacPhoneInput").value = prof.phone;
+      }
+      document.getElementById("vacancyModal").classList.add("open");
+    });
+
+    const getAppName = (a) => a.applicant_name || a.candidate_name || "Кандидат";
+    const getAppNote = (a) => a.cover_letter || a.note || "";
+
+    async function loadData() {
+      if (!initClient()) {
+        document.getElementById("vacanciesContainer").innerHTML =
+          `<div class="empty">База ещё не подключена. Открой <strong>Меню → Настройки БД</strong> и вставь URL и ключ из Supabase.</div>`;
+        return;
+      }
+
+      const [vacRes, appRes, compRes] = await Promise.all([
+        supabase.from("vacancies").select("*, companies(id, name, city)").order("id", { ascending: false }),
+        supabase.from("applications").select("*").order("id", { ascending: false }),
+        supabase.from("companies").select("*").order("id", { ascending: false }),
+      ]);
+
+      if (vacRes.error) {
+        document.getElementById("vacanciesContainer").innerHTML =
+          `<div class="empty">Ошибка загрузки: ${esc(vacRes.error.message)}</div>`;
+        return;
+      }
+
+      state.vacancies = vacRes.data || [];
+      state.applications = appRes.error ? [] : (appRes.data || []);
+      state.companies = compRes.error ? [] : (compRes.data || []);
+
+      updateStats();
+      fillFilters();
+      renderVacancies();
+      renderApplications();
+      renderCompanies();
+    }
+
+    function updateStats() {
+      document.getElementById("statVacancies").textContent = state.vacancies.length;
+      document.getElementById("statApplications").textContent = state.applications.length;
+      document.getElementById("statCompanies").textContent = state.companies.length;
+      document.getElementById("pillVacancies").textContent = state.vacancies.length;
+      document.getElementById("pillApplications").textContent = state.applications.length;
+      document.getElementById("pillCompanies").textContent = state.companies.length;
+    }
+
+    function fillFilters() {
+      const citySelect = document.getElementById("vacCity");
+      const currentCity = citySelect.value;
+      const cities = [...new Set(state.vacancies.map((v) => v.city || v.companies?.city).filter(Boolean))];
+      citySelect.innerHTML = `<option value="">Все города</option>` +
+        cities.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      citySelect.value = cities.includes(currentCity) ? currentCity : "";
+
+      const appVacSelect = document.getElementById("appVacancyFilter");
+      const currentVac = appVacSelect.value;
+      appVacSelect.innerHTML = `<option value="">Все вакансии</option>` +
+        state.vacancies.map((v) => `<option value="${v.id}">${esc(v.title)}</option>`).join("");
+      appVacSelect.value = currentVac;
+    }
+
+    window.goToVacancyPage = (id) => {
+      window.location.href = `vacancy.html?id=${encodeURIComponent(id)}`;
+    };
+
+    function renderVacancies() {
+      const q = document.getElementById("vacSearch").value.trim().toLowerCase();
+      const city = document.getElementById("vacCity").value;
+      const fmt = document.getElementById("vacFormat").value;
+
+      const list = state.vacancies.filter((v) => {
+        const comp = v.companies?.name || "";
+        const vCity = v.city || v.companies?.city || "";
+        return (
+          (!q ||
+            (v.title || "").toLowerCase().includes(q) ||
+            (v.description || "").toLowerCase().includes(q) ||
+            comp.toLowerCase().includes(q)) &&
+          (!city || vCity === city) &&
+          (!fmt || v.work_format === fmt)
+        );
+      });
+
+      const container = document.getElementById("vacanciesContainer");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">Вакансий пока нет. Нажми «+ Добавить вакансию», чтобы создать первую.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((v) => {
+        const comp = v.companies?.name || "Компания";
+        const vCity = v.city || v.companies?.city || "";
+        const count = state.applications.filter((a) => Number(a.vacancy_id) === Number(v.id)).length;
+
+        return `
+          <article class="card clickable" onclick="window.goToVacancyPage(${v.id})">
+            <div class="card-top">
+              <h2 class="card-title">${esc(v.title)}</h2>
+              <div class="price">${esc(v.salary || "")}</div>
             </div>
-
+            <div class="sub">${esc(comp)}${vCity ? " • " + esc(vCity) : ""}</div>
             <div class="tags">
-              ${vac.work_format ? `<span class="tag">${esc(vac.work_format)}</span>` : ""}
-              <span class="tag">${esc(city)}</span>
+              ${v.work_format ? `<span class="tag">${esc(v.work_format)}</span>` : ""}
+              ${vCity ? `<span class="tag">${esc(vCity)}</span>` : ""}
             </div>
-
-            <div class="grid-info">
-              <div class="box">
-                <div class="box-label">Компания</div>
-                <div class="box-val">${esc(compName)}</div>
+            <p class="desc">${esc(v.description || "")}</p>
+            <div class="card-bottom">
+              <span class="muted-sm">Откликов в базе: ${count}</span>
+              <div class="actions" onclick="event.stopPropagation()">
+                <a class="btn-link btn-ghost" href="vacancy.html?id=${encodeURIComponent(v.id)}">Открыть вакансию</a>
+                <button class="btn-ghost" type="button" onclick="window.filterAppsByVacancy(${v.id})">Отклики (${count})</button>
+                <button class="btn-main" type="button" onclick="window.openApply(${v.id}, '${esc(v.title).replace(/'/g, "\\'")}')">Откликнуться</button>
               </div>
-              <div class="box">
-                <div class="box-label">Номер / Контакт</div>
-                <div class="box-val">${esc(phone)}</div>
-              </div>
-              <div class="box">
-                <div class="box-label">Город и формат</div>
-                <div class="box-val">${esc(city)} (${esc(vac.work_format || "—")})</div>
-              </div>
-            </div>
-
-            <div class="desc">${esc(vac.description || "Описание отсутствует.")}</div>
-
-            <div class="actions">
-              <button class="btn-main" id="openApplyBtn">Откликнуться на вакансию</button>
-              <a class="btn-ghost" href="index.html">Назад к списку</a>
             </div>
           </article>
         `;
-
-        const modal = document.getElementById("applyModal");
-        document.getElementById("applyModalTitle").textContent = `Отклик: ${vac.title}`;
-        document.getElementById("openApplyBtn").addEventListener("click", () => modal.classList.add("open"));
-        document.getElementById("closeApply").addEventListener("click", () => modal.classList.remove("open"));
-
-        document.getElementById("applyForm").addEventListener("submit", async (e) => {
-          e.preventDefault();
-          const { error: insErr } = await supabase.from("applications").insert([{
-            vacancy_id: vac.id,
-            applicant_name: document.getElementById("candName").value.trim(),
-            contact: document.getElementById("candContact").value.trim(),
-            cover_letter: document.getElementById("candNote").value.trim(),
-            status: "На рассмотрении",
-          }]);
-          if (insErr) return alert("Ошибка отправки отклика: " + insErr.message);
-          modal.classList.remove("open");
-          alert("Отклик отправлен!");
-        });
-      }
+      }).join("");
     }
+
+    function renderApplications() {
+      const q = document.getElementById("appSearch").value.trim().toLowerCase();
+      const vacId = document.getElementById("appVacancyFilter").value;
+
+      const list = state.applications.filter((a) => {
+        const name = getAppName(a).toLowerCase();
+        const contact = (a.contact || "").toLowerCase();
+        const note = getAppNote(a).toLowerCase();
+        return (!vacId || String(a.vacancy_id) === String(vacId)) && (!q || name.includes(q) || contact.includes(q) || note.includes(q));
+      });
+
+      const container = document.getElementById("applicationsContainer");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">Откликов пока нет. Нажми «Откликнуться» на любой вакансии.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((a) => {
+        const vac = state.vacancies.find((v) => Number(v.id) === Number(a.vacancy_id));
+        const vacLabel = vac ? `${vac.title} (${vac.companies?.name || "Компания"})` : `Вакансия #${a.vacancy_id}`;
+        const st = a.status || "На рассмотрении";
+        const note = getAppNote(a);
+
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div>
+                <div class="price">${esc(getAppName(a))}</div>
+                <div class="sub">Вакансия: ${esc(vacLabel)}</div>
+              </div>
+              <select class="status-select" onchange="window.changeAppStatus(${a.id}, this.value)">
+                <option value="На рассмотрении" ${st === "На рассмотрении" ? "selected" : ""}>На рассмотрении</option>
+                <option value="Интервью" ${st === "Интервью" ? "selected" : ""}>Интервью</option>
+                <option value="Оффер" ${st === "Оффер" ? "selected" : ""}>Оффер</option>
+                <option value="Отказ" ${st === "Отказ" ? "selected" : ""}>Отказ</option>
+              </select>
+            </div>
+            <div class="muted-sm" style="margin-bottom:10px;">Контакт: <strong>${esc(a.contact || "—")}</strong></div>
+            ${note ? `<div class="letter-box">${esc(note)}</div>` : ""}
+            <div class="card-bottom">
+              <span class="muted-sm">ID отклика: #${a.id}</span>
+              <button class="btn-del" type="button" onclick="window.removeApp(${a.id})">Удалить</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderCompanies() {
+      const container = document.getElementById("companiesContainer");
+      if (!state.companies.length) {
+        container.innerHTML = `<div class="empty">Компаний пока нет. Они появляются при создании вакансии.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.companies.map((c) => {
+        const count = state.vacancies.filter((v) => Number(v.company_id) === Number(c.id)).length;
+        return `
+          <article class="card">
+            <div class="card-top">
+              <h2 class="card-title">${esc(c.name)}</h2>
+              <div class="price">Вакансий: ${count}</div>
+            </div>
+            <div class="sub">${esc(c.city || "Город не указан")}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.openApply = (vacancyId, title) => {
+      const prof = getProfile();
+      document.getElementById("applyForm").reset();
+      document.getElementById("applyVacancyId").value = vacancyId;
+      document.getElementById("applyTitle").textContent = `Отклик: ${title}`;
+      if (prof.name) document.getElementById("candName").value = prof.name;
+      if (prof.phone) document.getElementById("candContact").value = prof.phone;
+      document.getElementById("applyModal").classList.add("open");
+    };
+
+    window.filterAppsByVacancy = (vacancyId) => {
+      switchTab("applications");
+      document.getElementById("appVacancyFilter").value = String(vacancyId);
+      renderApplications();
+    };
+
+    window.changeAppStatus = async (id, status) => {
+      const { error } = await supabase.from("applications").update({ status }).eq("id", id);
+      if (error) return alert("Ошибка обновления статуса: " + error.message);
+      const row = state.applications.find((x) => Number(x.id) === Number(id));
+      if (row) row.status = status;
+    };
+
+    window.removeApp = async (id) => {
+      const { error } = await supabase.from("applications").delete().eq("id", id);
+      if (error) return alert("Ошибка удаления: " + error.message);
+      await loadData();
+    };
+
+    document.getElementById("applyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await supabase.from("applications").insert([{
+        vacancy_id: Number(document.getElementById("applyVacancyId").value),
+        applicant_name: document.getElementById("candName").value.trim(),
+        contact: document.getElementById("candContact").value.trim(),
+        cover_letter: document.getElementById("candNote").value.trim(),
+        status: "На рассмотрении",
+      }]);
+      if (error) return alert("Ошибка отправки отклика: " + error.message);
+      document.getElementById("applyModal").classList.remove("open");
+      await loadData();
+    });
+
+    document.getElementById("vacancyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const compName = document.getElementById("compName").value.trim();
+      const city = document.getElementById("vacCityInput").value.trim();
+      const phone = document.getElementById("vacPhoneInput").value.trim();
+      let desc = document.getElementById("vacDesc").value.trim();
+
+      if (phone && !desc.includes(phone)) {
+        desc = `${desc}\n\nКонтактный номер: ${phone}`;
+      }
+
+      const { data: comp, error: cErr } = await supabase
+        .from("companies")
+        .insert([{ name: compName, city }])
+        .select()
+        .single();
+      if (cErr) return alert("Ошибка создания компании: " + cErr.message);
+
+      const { error: vErr } = await supabase.from("vacancies").insert([{
+        company_id: comp.id,
+        title: document.getElementById("vacTitle").value.trim(),
+        salary: document.getElementById("vacSalary").value.trim(),
+        city,
+        work_format: document.getElementById("vacFormatInput").value,
+        description: desc,
+      }]);
+      if (vErr) return alert("Ошибка создания вакансии: " + vErr.message);
+
+      document.getElementById("vacancyForm").reset();
+      document.getElementById("vacancyModal").classList.remove("open");
+      await loadData();
+    });
+
+    ["vacSearch", "vacCity", "vacFormat"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderVacancies);
+      document.getElementById(id).addEventListener("change", renderVacancies);
+    });
+
+    document.getElementById("vacReset").addEventListener("click", () => {
+      ["vacSearch", "vacCity", "vacFormat"].forEach((id) => (document.getElementById(id).value = ""));
+      renderVacancies();
+    });
+
+    ["appSearch", "appVacancyFilter"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderApplications);
+      document.getElementById(id).addEventListener("change", renderApplications);
+    });
+
+    document.getElementById("appReset").addEventListener("click", () => {
+      ["appSearch", "appVacancyFilter"].forEach((id) => (document.getElementById(id).value = ""));
+      renderApplications();
+    });
+
+    loadData();
   </script>
 </body>
 </html>
