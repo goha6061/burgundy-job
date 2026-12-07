@@ -277,8 +277,8 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    const DEFAULT_URL = "https://wuvixcswqogfqlbupfui.supabase.co";
-    const DEFAULT_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dml4Y3N3cW9nZnFsYnVwZnVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4MDEyMDgsImV4cCI6MjA4NzM3NzIwOH0.x9r8a34p7X6i6a9xH5bP7mQ2kL8nV4zR1cT6yW9eF0g";
+    const DEFAULT_URL = "https://xyakponvqsuyikaqckex.supabase.co";
+    const DEFAULT_KEY = "ВСТАВЬ_СЮДА_ANON_КЛЮЧ_ИЗ_SUPABASE";
 
     const esc = (v = "") =>
       String(v)
@@ -288,7 +288,9 @@
         .replace(/"/g, "&quot;");
 
     function cleanInputValue(val = "") {
-      return String(val).trim().replace(/^\[|\]$/g, "");
+      const cleaned = String(val).trim().replace(/^\[|\]$/g, "");
+      if (!cleaned || cleaned.includes("ВСТАВЬ_СЮДА")) return "";
+      return cleaned;
     }
 
     function getCreds() {
@@ -324,7 +326,7 @@
     const container = document.getElementById("vacancyContent");
 
     if (!url || !key) {
-      container.innerHTML = `<div class="empty">Не найдены настройки базы данных. Вернись на <a href="index.html" style="color:var(--gold)">главную страницу</a>.</div>`;
+      container.innerHTML = `<div class="empty">Не найдены настройки базы данных. Укажи <strong>DEFAULT_KEY</strong> в коде или вернись на <a href="index.html" style="color:var(--gold)">главную страницу</a>.</div>`;
     } else if (!vacId) {
       container.innerHTML = `<div class="empty">Не выбрана вакансия. Вернись на <a href="index.html" style="color:var(--gold)">главную страницу</a>.</div>`;
     } else {
@@ -407,9 +409,9 @@
           e.preventDefault();
           const { error: insErr } = await supabase.from("applications").insert([{
             vacancy_id: vac.id,
-            applicant_name: document.getElementById("candName").value.trim(),
+            candidate_name: document.getElementById("candName").value.trim(),
             contact: document.getElementById("candContact").value.trim(),
-            cover_letter: document.getElementById("candNote").value.trim(),
+            note: document.getElementById("candNote").value.trim(),
             status: "На рассмотрении",
           }]);
           if (insErr) return alert("Ошибка отправки отклика: " + insErr.message);
