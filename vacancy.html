@@ -250,7 +250,6 @@
     </main>
   </div>
 
-  <!-- ОТКЛИК -->
   <div class="modal-bg" id="applyModal">
     <div class="modal-box">
       <div class="modal-title" id="applyModalTitle">Отклик на вакансию</div>
@@ -278,12 +277,28 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+    const DEFAULT_URL = "https://wuvixcswqogfqlbupfui.supabase.co";
+    const DEFAULT_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dml4Y3N3cW9nZnFsYnVwZnVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4MDEyMDgsImV4cCI6MjA4NzM3NzIwOH0.x9r8a34p7X6i6a9xH5bP7mQ2kL8nV4zR1cT6yW9eF0g";
+
     const esc = (v = "") =>
       String(v)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+
+    function cleanInputValue(val = "") {
+      return String(val).trim().replace(/^\[|\]$/g, "");
+    }
+
+    function getCreds() {
+      const envUrl = cleanInputValue(DEFAULT_URL);
+      const envKey = cleanInputValue(DEFAULT_KEY);
+      return {
+        url: envUrl || localStorage.getItem("burgundy_sb_url") || "",
+        key: envKey || localStorage.getItem("burgundy_sb_key") || "",
+      };
+    }
 
     function getProfile() {
       try {
@@ -305,12 +320,11 @@
 
     const params = new URLSearchParams(window.location.search);
     const vacId = Number(params.get("id"));
-    const url = localStorage.getItem("burgundy_sb_url") || "";
-    const key = localStorage.getItem("burgundy_sb_key") || "";
+    const { url, key } = getCreds();
     const container = document.getElementById("vacancyContent");
 
     if (!url || !key) {
-      container.innerHTML = `<div class="empty">Не найдены настройки базы данных. Вернись на <a href="index.html" style="color:var(--gold)">главную страницу</a> и укажи их в «Настройках БД».</div>`;
+      container.innerHTML = `<div class="empty">Не найдены настройки базы данных. Вернись на <a href="index.html" style="color:var(--gold)">главную страницу</a>.</div>`;
     } else if (!vacId) {
       container.innerHTML = `<div class="empty">Не выбрана вакансия. Вернись на <a href="index.html" style="color:var(--gold)">главную страницу</a>.</div>`;
     } else {
