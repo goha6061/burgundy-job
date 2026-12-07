@@ -178,7 +178,6 @@
     </header>
 
     <div class="grid-2">
-      <!-- ЛОКАЛЬНЫЙ ПРОФИЛЬ (НЕ ОБЯЗАТЕЛЕН ДЛЯ ПРОСМОТРА И ОТКЛИКОВ) -->
       <section class="panel panel-gold">
         <div class="badge">Без обязательной регистрации</div>
         <h1 class="panel-title">Профиль соискателя / работодателя</h1>
@@ -212,12 +211,11 @@
         </form>
       </section>
 
-      <!-- УЧЁТНАЯ ЗАПИСЬ SUPABASE AUTH (ОПЦИОНАЛЬНО) -->
       <section class="panel">
         <div class="badge">Опциональный вход в аккаунт</div>
         <h2 class="panel-title">Учётная запись (Email и пароль)</h2>
         <p class="muted" id="authStatusText">
-          Вы сейчас в гостевом режиме. Вход нужен только если хочешь привязать аккаунт к облачной сессии.
+          Вы сейчас в гостевом режиме. Вход не обязателен для просмотра и откликов.
         </p>
 
         <div id="authLoggedInBox" style="display:none;">
@@ -245,7 +243,6 @@
       </section>
     </div>
 
-    <!-- МОИ ОТКЛИКИ ПО КОНТАКТУ ИЗ ПРОФИЛЯ -->
     <section class="panel" style="margin-top:6px;">
       <h2 class="panel-title">Мои отклики</h2>
       <p class="muted">Показываются отклики, отправленные с номера или контакта из твоего профиля.</p>
@@ -256,12 +253,28 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+    const DEFAULT_URL = "https://wuvixcswqogfqlbupfui.supabase.co";
+    const DEFAULT_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dml4Y3N3cW9nZnFsYnVwZnVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4MDEyMDgsImV4cCI6MjA4NzM3NzIwOH0.x9r8a34p7X6i6a9xH5bP7mQ2kL8nV4zR1cT6yW9eF0g";
+
     const esc = (v = "") =>
       String(v)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+
+    function cleanInputValue(val = "") {
+      return String(val).trim().replace(/^\[|\]$/g, "");
+    }
+
+    function getCreds() {
+      const envUrl = cleanInputValue(DEFAULT_URL);
+      const envKey = cleanInputValue(DEFAULT_KEY);
+      return {
+        url: envUrl || localStorage.getItem("burgundy_sb_url") || "",
+        key: envKey || localStorage.getItem("burgundy_sb_key") || "",
+      };
+    }
 
     function getProfile() {
       try {
@@ -287,8 +300,7 @@
     document.getElementById("profPhone").value = prof.phone || "";
     document.getElementById("profBio").value = prof.bio || "";
 
-    const url = localStorage.getItem("burgundy_sb_url") || "";
-    const key = localStorage.getItem("burgundy_sb_key") || "";
+    const { url, key } = getCreds();
     const supabase = url && key ? createClient(url, key) : null;
 
     async function loadMyApplications() {
@@ -297,7 +309,7 @@
       const phone = (currentProf.phone || "").trim().toLowerCase();
 
       if (!supabase) {
-        box.innerHTML = `<div class="muted">Подключи базу в «Настройках БД» на главной странице, чтобы загружать отклики.</div>`;
+        box.innerHTML = `<div class="muted">База ещё не подключена.</div>`;
         return;
       }
       if (!phone) {
@@ -373,7 +385,7 @@
 
     document.getElementById("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!supabase) return showNotice("authNotice", "Сначала настрой БД на главной странице.");
+      if (!supabase) return showNotice("authNotice", "База ещё не подключена.");
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -383,7 +395,7 @@
     });
 
     document.getElementById("signUpBtn").addEventListener("click", async () => {
-      if (!supabase) return showNotice("authNotice", "Сначала настрой БД на главной странице.");
+      if (!supabase) return showNotice("authNotice", "База ещё не подключена.");
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       if (!email || !password) return showNotice("authNotice", "Введите email и пароль.");
