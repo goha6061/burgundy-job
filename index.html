@@ -512,18 +512,18 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
 
-    function cleanInputValue(val = "") {
-      const cleaned = String(val).trim().replace(/^\[|\]$/g, "");
+    function cleanVal(val = "") {
+      const cleaned = String(val).trim().replace(/^\[|\]$/g, "").replace(/\/+$/, "");
       if (!cleaned || cleaned.includes("ВСТАВЬ_СЮДА")) return "";
       return cleaned;
     }
 
     function getCreds() {
-      const envUrl = cleanInputValue(DEFAULT_URL);
-      const envKey = cleanInputValue(DEFAULT_KEY);
+      const envUrl = cleanVal(DEFAULT_URL);
+      const envKey = cleanVal(DEFAULT_KEY);
       return {
-        url: envUrl || localStorage.getItem("burgundy_sb_url") || "",
-        key: envKey || localStorage.getItem("burgundy_sb_key") || "",
+        url: envUrl || cleanVal(localStorage.getItem("burgundy_sb_url") || ""),
+        key: envKey || cleanVal(localStorage.getItem("burgundy_sb_key") || ""),
       };
     }
 
@@ -554,7 +554,9 @@
         supabase = null;
         return false;
       }
-      supabase = createClient(url, key);
+      supabase = createClient(url, key, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
       return true;
     }
 
@@ -629,8 +631,8 @@
 
     document.getElementById("dbForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      localStorage.setItem("burgundy_sb_url", cleanInputValue(document.getElementById("dbUrlInput").value));
-      localStorage.setItem("burgundy_sb_key", cleanInputValue(document.getElementById("dbKeyInput").value));
+      localStorage.setItem("burgundy_sb_url", cleanVal(document.getElementById("dbUrlInput").value));
+      localStorage.setItem("burgundy_sb_key", cleanVal(document.getElementById("dbKeyInput").value));
       document.getElementById("dbModal").classList.remove("open");
       await loadData();
     });
@@ -653,6 +655,14 @@
     const getAppName = (a) => a.candidate_name || a.applicant_name || "Кандидат";
     const getAppNote = (a) => a.note || a.cover_letter || "";
 
+    function formatLoadError(err) {
+      const msg = err?.message || String(err || "Неизвестная ошибка");
+      if (msg.includes("Failed to fetch")) {
+        return `Ошибка загрузки: не удалось соединиться с Supabase (${DEFAULT_URL}). Проверь интернет, VPN/блокировщики в браузере и правильность URL.`;
+      }
+      return `Ошибка загрузки: ${msg}`;
+    }
+
     async function loadData() {
       if (!initClient()) {
         document.getElementById("vacanciesContainer").innerHTML =
@@ -660,27 +670,32 @@
         return;
       }
 
-      const [vacRes, appRes, compRes] = await Promise.all([
-        supabase.from("vacancies").select("*, companies(id, name, city)").order("id", { ascending: false }),
-        supabase.from("applications").select("*").order("id", { ascending: false }),
-        supabase.from("companies").select("*").order("id", { ascending: false }),
-      ]);
+      try {
+        const [vacRes, appRes, compRes] = await Promise.all([
+          supabase.from("vacancies").select("*, companies(id, name, city)").order("id", { ascending: false }),
+          supabase.from("applications").select("*").order("id", { ascending: false }),
+          supabase.from("companies").select("*").order("id", { ascending: false }),
+        ]);
 
-      if (vacRes.error) {
+        if (vacRes.error) {
+          document.getElementById("vacanciesContainer").innerHTML =
+            `<div class="empty">${esc(formatLoadError(vacRes.error))}</div>`;
+          return;
+        }
+
+        state.vacancies = vacRes.data || [];
+        state.applications = appRes.error ? [] : (appRes.data || []);
+        state.companies = compRes.error ? [] : (compRes.data || []);
+
+        updateStats();
+        fillFilters();
+        renderVacancies();
+        renderApplications();
+        renderCompanies();
+      } catch (err) {
         document.getElementById("vacanciesContainer").innerHTML =
-          `<div class="empty">Ошибка загрузки: ${esc(vacRes.error.message)}</div>`;
-        return;
+          `<div class="empty">${esc(formatLoadError(err))}</div>`;
       }
-
-      state.vacancies = vacRes.data || [];
-      state.applications = appRes.error ? [] : (appRes.data || []);
-      state.companies = compRes.error ? [] : (compRes.data || []);
-
-      updateStats();
-      fillFilters();
-      renderVacancies();
-      renderApplications();
-      renderCompanies();
     }
 
     function updateStats() {
